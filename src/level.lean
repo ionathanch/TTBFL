@@ -13,8 +13,8 @@ class LevelClasses (L : Type)
   extends Preorder L, OrderBot L, IsWellOrder L lt, NoMaxOrder L
 open LevelClasses
 
-instance {L : Type} [lc : LevelClasses L] : WellFoundedRelation L :=
-  lc.toWellFoundedRelation
+instance {L : Type} [LevelClasses L] : WellFoundedRelation L :=
+  WellFounded.toWellFoundedRelation LT.lt
 
 class LevelClass where
   L : Type
