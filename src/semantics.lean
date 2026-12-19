@@ -103,17 +103,17 @@ theorem interpsPi {i a b Pa P}
   (hb : ∀ x, Pa x → ∃ Pb, ⟦ subst (x +: var) b ⟧ i ↘ Pb) :
   P = (λ f ↦ ∀ x Pb, Pa x → (⟦ subst (x +: var) b⟧ i ↘ Pb) → Pb (app f x)) →
   ⟦ pi a b ⟧ i ↘ P := by
-  unfold Interps at *; intro e; subst e; constructor; assumption; assumption; simp
+  unfold Interps at *; intro e; subst e; constructor!; assumption; assumption; simp
 
 theorem interps𝒰 {i j} (lt : j < i) :
   ⟦ 𝒰 (lof j) ⟧ i ↘ (λ a ↦ ∃ P, ⟦ a ⟧ j ↘ P) := by
-  unfold Interps at *; constructor; assumption
+  unfold Interps at *; constructor!; assumption
 
 theorem interpsMty {i} : ⟦ mty ⟧ i ↘ (λ _ ↦ False) := by
-  unfold Interps at *; constructor
+  unfold Interps at *; constructor!
 
 theorem interpsLvl {i k} : ⟦ lvl (lof k) ⟧ i ↘ (λ a ↦ ∃ j, a ⇒⋆ lof j ∧ j < k) := by
-  unfold Interps at *; constructor
+  unfold Interps at *; constructor!
 
 /-*------------------------------------------------
   Interpretation respects conversion wrt the type
@@ -122,11 +122,11 @@ theorem interpsLvl {i k} : ⟦ lvl (lof k) ⟧ i ↘ (λ a ↦ ∃ j, a ⇒⋆ l
 theorem interpFwd {i I a b P} (r : a ⇒ b) (h : ⟦ a ⟧ i , I ↘ P) : ⟦ b ⟧ i , I ↘ P := by
   induction h generalizing b
   case pi iha ihb =>
-    cases r; constructor
+    cases r; constructor!
     all_goals intros; apply_rules [parCong, parRefl]
-  case 𝒰 => cases r; case 𝒰 r => cases r; constructor
-  case mty => cases r; constructor
-  case lvl => cases r; case lvl r => cases r; constructor
+  case 𝒰 => cases r; case 𝒰 r => cases r; constructor!
+  case mty => cases r; constructor!
+  case lvl => cases r; case lvl r => cases r; constructor!
   case step r' _ ih =>
     let ⟨c, rc, rc'⟩ := diamond r r'
     constructor <;> apply_rules
@@ -200,13 +200,13 @@ theorem interpsDet' {i a P Q} (hP : ⟦ a ⟧ i ↘ P) (hQ : ⟦ a ⟧ i ↘ Q) 
 theorem interpsCumul {i j a P} (lt : i < j) (h : ⟦ a ⟧ i ↘ P) : ⟦ a ⟧ j ↘ P := by
   unfold Interps at h; induction h generalizing j <;> unfold Interps
   case pi iha ihb =>
-    constructor
+    constructor!
     . unfold Interps at iha; exact iha lt
     . assumption
     . intro x Pb PfxPb; unfold Interps at ihb; exact ihb x Pb PfxPb lt
-  case 𝒰 k _ => constructor; apply_rules [IsTrans.trans]
-  case mty => constructor
-  case lvl => constructor
+  case 𝒰 k _ => constructor!; apply_rules [IsTrans.trans]
+  case mty => constructor!
+  case lvl => constructor!
   case step ih => constructor; assumption; unfold Interps at ih; exact ih lt
 
 -- this is the only place we need trichotomy of <

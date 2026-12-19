@@ -1,5 +1,9 @@
-import Mathlib.Order.RelClasses
-import Mathlib.Order.BoundedOrder.Basic
+module
+
+public import Mathlib.Order.RelClasses
+public import Mathlib.Order.BoundedOrder.Basic
+
+public section
 
 /-*----------------------------------------------------------
   Typeclass for levels and their required properties:

@@ -13,7 +13,7 @@ theorem wtRename {ξ : ℕ → ℕ} {Γ Δ} {a A : Term}
   (hξ : Δ ⊢ ξ ∶ Γ) (hΔ : ⊢ Δ) (h : Γ ⊢ a ∶ A) :
   Δ ⊢ rename ξ a ∶ rename ξ A := by
   induction h generalizing ξ Δ
-  case var => constructor; assumption; apply_rules [hξ]
+  case var => constructor!; assumption; apply_rules [hξ]
   case 𝒰 ih => exact Wt.𝒰 (ih hξ hΔ)
   case pi ihA ihB =>
     let ihA' := ihA hξ hΔ
@@ -29,7 +29,7 @@ theorem wtRename {ξ : ℕ → ℕ} {Γ Δ} {a A : Term}
   case mty ih => exact Wt.mty (ih hξ hΔ)
   case exf ihb ihA => exact Wt.exf (ihb hξ hΔ) (ihA hξ hΔ)
   case lvl iha ihj => exact Wt.lvl (iha hξ hΔ) (ihj hξ hΔ)
-  case lof => constructor <;> assumption
+  case lof => constructor! <;> assumption
   case trans ihi ihj => exact Wt.trans (ihi hξ hΔ) (ihj hξ hΔ)
   case conv e _ _ iha ihA =>
     exact Wt.conv (convEqv (convRename ξ (eqvConv e))) (iha hξ hΔ) (ihA hξ hΔ)
@@ -88,7 +88,7 @@ theorem wtMorph {σ : ℕ → Term} {Γ Δ} {a A : Term}
   case mty ih => exact Wt.mty (ih hσ hΔ)
   case exf ihb ihA => exact Wt.exf (ihb hσ hΔ) (ihA hσ hΔ)
   case lvl iha ihj => exact Wt.lvl (iha hσ hΔ) (ihj hσ hΔ)
-  case lof => constructor <;> assumption
+  case lof => constructor! <;> assumption
   case trans ihi ihj => exact Wt.trans (ihi hσ hΔ) (ihj hσ hΔ)
   case conv e _ _ iha ihA =>
     refine Wt.conv (convEqv (convSubst σ (eqvConv e))) (iha hσ hΔ) (ihA hσ hΔ)
@@ -172,7 +172,7 @@ theorem wtfAbs {Γ} {A B b k : Term}
 
 theorem wtPar {Γ} {a b A : Term} (r : a ⇒ b) (h : Γ ⊢ a ∶ A) : Γ ⊢ b ∶ A := by
   induction h generalizing b
-  case var => cases r; constructor <;> assumption
+  case var => cases r; constructor! <;> assumption
   case 𝒰 ih => cases r with | 𝒰 r' => exact Wt.𝒰 (ih r')
   case pi ihA ihB =>
     cases r with | pi ra rb =>
@@ -207,7 +207,7 @@ theorem wtPar {Γ} {a b A : Term} (r : a ⇒ b) (h : Γ ⊢ a ∶ A) : Γ ⊢ b 
       (convEqv (convSym (parConv rA)))
       (Wt.exf (ihA rA) (ihb rb)) hA
   case lvl hj iha _ => cases r with | lvl r' => exact Wt.lvl (iha r') hj
-  case lof => cases r; constructor <;> assumption
+  case lof => cases r; constructor! <;> assumption
   case trans hj ihi _ => exact Wt.trans (ihi r) hj
   case conv e _ hB iha _ => exact Wt.conv e (iha r) hB
   case sub hj _ _ ihA => exact Wt.sub hj (ihA r)
@@ -299,7 +299,7 @@ theorem wtProgress {a A : Term} (h : ⬝ ⊢ a ∶ A) : Nonempty (Value a) ∨ �
   induction h
   all_goals subst e; specialize_rfls
   case var mem => cases mem
-  case 𝒰 | pi | abs | mty | lvl | lof => repeat constructor
+  case 𝒰 | pi | abs | mty | lvl | lof => repeat constructor!
   case trans ih _ | conv ih _ | sub ih => exact ih
   case app hb _ ihb _ =>
     cases ihb

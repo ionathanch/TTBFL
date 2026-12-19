@@ -8,10 +8,11 @@ lean_lib src where
   leanOptions := #[
     ⟨`autoImplicit, false⟩,
     ⟨`pp.fieldNotation, false⟩,
-    ⟨`pp.proofs, true⟩
+    ⟨`pp.proofs, true⟩,
+    ⟨`weak.linter.concreteInstances, false⟩
   ]
 
-require "leanprover-community" / "mathlib" @ git "v4.34.1"
+require "leanprover-community" / "mathlib" @ git "v4.37.1"
 
 @[default_target]
 lean_exe «bfcul» where

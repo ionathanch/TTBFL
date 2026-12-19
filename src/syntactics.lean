@@ -217,7 +217,7 @@ theorem substComp σ τ : ∀ s, (subst σ ∘ subst τ) s = subst (subst σ ∘
 -- A renaming embeds into a substitution by
 theorem renameToSubst ξ : ∀ s, rename ξ s = subst (var ∘ ξ) s := by
   intro s; induction s generalizing ξ
-  all_goals simp [-up] <;> try constructor
+  all_goals simp [-up]; try constructor
   all_goals (try rw [← substExt _ _ (upVar ξ)]); apply_rules
 
 /-*-------------------------------------------------

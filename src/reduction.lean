@@ -140,10 +140,11 @@ inductive Pars : Term → Term → Prop where
 end
 
 infix:40 "⇒⋆" => Pars
+attribute [refl] Pars.refl
 open Pars
 
 theorem parPars {a b} (r : a ⇒ b) : a ⇒⋆ b := by
-  constructor; assumption; constructor
+  constructor; assumption; rfl
 
 theorem parsTrans {a b c} (r₁ : a ⇒⋆ b) (r₂ : b ⇒⋆ c) : a ⇒⋆ c := by
   induction r₁
@@ -151,11 +152,11 @@ theorem parsTrans {a b c} (r₁ : a ⇒⋆ b) (r₂ : b ⇒⋆ c) : a ⇒⋆ c :
   case trans ih => constructor <;> apply_rules
 
 theorem parsRename {a b} ξ (r : a ⇒⋆ b) : rename ξ a ⇒⋆ rename ξ b := by
-  induction r <;> constructor
+  induction r <;> constructor!
   all_goals apply_rules [parRename]
 
 theorem parsSubst {a b} σ (r : a ⇒⋆ b) : subst σ a ⇒⋆ subst σ b := by
-  induction r <;> constructor
+  induction r <;> constructor!
   all_goals apply_rules [parSubst]
 
 theorem parsCong {a a' b b'} (ra : a ⇒⋆ a') (rb : b ⇒⋆ b') : subst (a +: var) b ⇒⋆ subst (a' +: var) b' := by
@@ -178,58 +179,58 @@ theorem parsAntirenaming {ξ a b'} (r : rename ξ a ⇒⋆ b') : ∃ b, b' = ren
 
 theorem pars𝒰 {a a'} (r : a ⇒⋆ a') : 𝒰 a ⇒⋆ 𝒰 a' := by
   induction r
-  case refl => constructor
+  case refl => rfl
   case trans => constructor; constructor; assumption; assumption
 
 theorem parsPi {a a' b b'} (ra : a ⇒⋆ a') (rb : b ⇒⋆ b') : pi a b ⇒⋆ pi a' b' := by
   induction ra generalizing b b' <;> induction rb
-  case refl.refl => constructor
+  case refl.refl => rfl
   case refl.trans ih =>
     constructor; constructor; apply parRefl; assumption; apply ih
   case trans.refl ih _ =>
-    constructor; constructor; assumption; apply parRefl; apply ih; constructor
+    constructor; constructor; assumption; apply parRefl; apply ih; rfl
   case trans.trans ih _ _ _ _ _ _ =>
     constructor; constructor; assumption; assumption; apply ih; assumption
 
 theorem parsAbs {a a' b b'} (ra : a ⇒⋆ a') (rb : b ⇒⋆ b') : abs a b ⇒⋆ abs a' b' := by
   induction ra generalizing b b' <;> induction rb
-  case refl.refl => constructor
+  case refl.refl => rfl
   case refl.trans ih =>
     constructor; constructor; apply parRefl; assumption; apply ih
   case trans.refl ih _ =>
-    constructor; constructor; assumption; apply parRefl; apply ih; constructor
+    constructor; constructor; assumption; apply parRefl; apply ih; rfl
   case trans.trans ih _ _ _ _ _ _ =>
     constructor; constructor; assumption; assumption; apply ih; assumption
 
 theorem parsApp {a a' b b'} (rb : b ⇒⋆ b') (ra : a ⇒⋆ a') : app b a ⇒⋆ app b' a' := by
   induction rb generalizing a a' ra <;> induction ra
-  case refl => constructor
+  case refl => rfl
   case refl.trans =>
     constructor; constructor; apply parRefl; assumption; assumption
   case trans.refl ih _ =>
-    constructor; constructor; assumption; apply parRefl; apply ih; constructor
+    constructor; constructor; assumption; apply parRefl; apply ih; rfl
   case trans.trans ih _ _ _ _ _ _ =>
     constructor; constructor; assumption; assumption; apply ih; assumption
 
 theorem parsExf {a a' b b'} (ra : a ⇒⋆ a') (rb : b ⇒⋆ b') : exf a b ⇒⋆ exf a' b' := by
   induction ra generalizing b b' <;> induction rb
-  case refl.refl => constructor
+  case refl.refl => rfl
   case refl.trans ih =>
     constructor; constructor; apply parRefl; assumption; apply ih
   case trans.refl ih _ =>
-    constructor; constructor; assumption; apply parRefl; apply ih; constructor
+    constructor; constructor; assumption; apply parRefl; apply ih; rfl
   case trans.trans ih _ _ _ _ _ _ =>
     constructor; constructor; assumption; assumption; apply ih; assumption
 
 theorem parsLvl {a a'} (r : a ⇒⋆ a') : lvl a ⇒⋆ lvl a' := by
   induction r
-  case refl => constructor
+  case refl => rfl
   case trans => constructor; constructor; assumption; assumption
 
 theorem parsβ {b a c} σ : app (abs c (subst (⇑ σ) b)) a ⇒⋆ subst (a +: σ) b := by
   constructor
-  . constructor; apply parRefl; apply parRefl
-  . rw [← substUnion]; constructor
+  . constructor!; apply parRefl; apply parRefl
+  . rw [← substUnion]
 
 /-*--------------------------------------------------
   Inversion principles for parallel multi-reduction
@@ -238,7 +239,7 @@ theorem parsβ {b a c} σ : app (abs c (subst (⇑ σ) b)) a ⇒⋆ subst (a +: 
 theorem pars𝒰Inv {a b} (r : 𝒰 a ⇒⋆ b) : ∃ a', b = 𝒰 a' ∧ a ⇒⋆ a' := by
   generalize e : 𝒰 a = c at r
   induction r generalizing a <;> subst e
-  case refl => exists a; repeat constructor
+  case refl => exists a
   case trans ih r =>
     cases r with | 𝒰 r₁ =>
     let ⟨a', e, r₂⟩ := ih rfl
@@ -253,7 +254,7 @@ theorem parsMtyInv {b} (r : mty ⇒⋆ b) : b = mty := by
 theorem parsPiInv {a b c} (r : pi a b ⇒⋆ c) : ∃ a' b', c = pi a' b' ∧ a ⇒⋆ a' ∧ b ⇒⋆ b' := by
   generalize e : pi a b = c' at r
   induction r generalizing a b <;> subst e
-  case refl => exists a, b; repeat constructor
+  case refl => exists a, b
   case trans ih r =>
     cases r with | pi ra₁ rb₁ =>
     let ⟨a', b', e, ra₂, rb₂⟩ := ih rfl
@@ -262,7 +263,7 @@ theorem parsPiInv {a b c} (r : pi a b ⇒⋆ c) : ∃ a' b', c = pi a' b' ∧ a 
 theorem parsAbsInv {a b c} (r : abs a b ⇒⋆ c) : ∃ a' b', c = abs a' b' ∧ a ⇒⋆ a' ∧ b ⇒⋆ b' := by
   generalize e : abs a b = c' at r
   induction r generalizing a b <;> subst e
-  case refl => exists a, b; repeat constructor
+  case refl => exists a, b
   case trans ih r =>
     cases r with | abs ra₁ rb₁ =>
     let ⟨a', b', e, ra₂, rb₂⟩ := ih rfl
@@ -271,7 +272,7 @@ theorem parsAbsInv {a b c} (r : abs a b ⇒⋆ c) : ∃ a' b', c = abs a' b' ∧
 theorem parsExfInv {a b c} (r : exf a b ⇒⋆ c) : ∃ a' b', c = exf a' b' ∧ a ⇒⋆ a' ∧ b ⇒⋆ b' := by
   generalize e : exf a b = c' at r
   induction r generalizing a b <;> subst e
-  case refl => exists a, b; repeat constructor
+  case refl => exists a, b
   case trans ih r =>
     cases r with | exf ra₁ rb₁ =>
     let ⟨a', b', e, ra₂, rb₂⟩ := ih rfl
@@ -280,7 +281,7 @@ theorem parsExfInv {a b c} (r : exf a b ⇒⋆ c) : ∃ a' b', c = exf a' b' ∧
 theorem parsLvlInv {i b} (r : lvl i ⇒⋆ b) : ∃ j, b = lvl j ∧ i ⇒⋆ j := by
   generalize e : lvl i = a at r
   induction r generalizing i <;> subst e
-  case refl => exists i; repeat constructor
+  case refl => exists i
   case trans ih r => cases r with | lvl rij =>
     let ⟨k, e, rjk⟩ := ih rfl
     exact ⟨k, e, trans rij rjk⟩

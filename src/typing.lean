@@ -59,6 +59,7 @@ inductive Eqv : Term → Term → Prop where
 end
 
 infix:40 (priority := 1001) "≈" => Eqv
+attribute [refl] Eqv.refl
 
 /-* Conversion is sound and complete with respect to definitional equality,
     making conversion an appropriate implementation of definitional equality *-/
@@ -67,11 +68,11 @@ theorem parEqv {a b} (r : a ⇒ b) : a ≈ b := by
   induction r
   case β ihb iha =>
     exact Eqv.trans (Eqv.app (Eqv.abs Eqv.refl ihb) iha) Eqv.β
-  all_goals constructor <;> assumption
+  all_goals constructor! <;> assumption
 
 theorem parsEqv {a b} (r : a ⇒⋆ b) : a ≈ b := by
   induction r
-  case refl => constructor
+  case refl => rfl
   case trans r _ ih => exact (Eqv.trans (parEqv r) ih)
 
 theorem convEqv {a b} : a ⇔ b → a ≈ b
@@ -189,14 +190,14 @@ theorem wtfApp {Γ A B B' b a}
   (ha : Γ ⊢ a ∶ A)
   (eB : B' = subst (a +: var) B) :
   Γ ⊢ app b a ∶ B' := by
-  subst eB; constructor <;> assumption
+  subst eB; constructor! <;> assumption
 
 theorem wtf𝒰Inv {Γ j 𝒰'}
   (h : Γ ⊢ 𝒰 j ∶ 𝒰') :
   ∃ k, 𝒰 k ≈ 𝒰' := by
   generalize e : 𝒰 j = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case 𝒰 | sub => exact ⟨_, Eqv.refl⟩
   case trans ih =>
     let ⟨_, e⟩ := ih
@@ -209,8 +210,8 @@ theorem wtfPiInvA𝒰 {Γ A B 𝒰'}
   (h : Γ ⊢ pi A B ∶ 𝒰') :
   ∃ j, Γ ⊢ A ∶ 𝒰 j ∧ 𝒰 j ≈ 𝒰' := by
   generalize e : pi A B = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case pi j hA _ _ _ => exact ⟨j, hA, Eqv.refl⟩
   case trans ih =>
     let ⟨_, _, e⟩ := ih
@@ -232,8 +233,8 @@ theorem wtfPiInvB {Γ A B 𝒰'}
   (h : Γ ⊢ pi A B ∶ 𝒰') :
   ∃ j, Γ ∷ A ⊢ B ∶ 𝒰 j := by
   generalize e : pi A B = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case pi k _ _ _ _ => exists rename succ k
   all_goals assumption
 
@@ -247,8 +248,8 @@ theorem wtfAbsInv {Γ A' b C}
   (h : Γ ⊢ abs A' b ∶ C) :
   ∃ A B, Γ ∷ A ⊢ b ∶ B ∧ A ≈ A' ∧ pi A B ≈ C := by
   generalize e : abs A' b = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case abs hb _ => exact ⟨_, _, hb, Eqv.refl, Eqv.refl⟩
   case trans ih =>
     let ⟨_, _, _, _, eC⟩ := ih
@@ -264,8 +265,8 @@ theorem wtfMtyInv {Γ 𝒰'}
   (h : Γ ⊢ mty ∶ 𝒰') :
   ∃ k, 𝒰 k ≈ 𝒰' := by
   generalize e : mty = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case mty | sub => exact ⟨_, Eqv.refl⟩
   case trans ih =>
     let ⟨_, e⟩ := ih
@@ -278,8 +279,8 @@ theorem wtfLvlInv {Γ a 𝒰'}
   (h : Γ ⊢ lvl a ∶ 𝒰') :
   ∃ b k, Γ ⊢ a ∶ lvl b ∧ 𝒰 k ≈ 𝒰' := by
   generalize e : lvl a = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case lvl ha _ => exact ⟨_, _, ha, Eqv.refl⟩
   case trans ih =>
     let ⟨_, _, _, e⟩ := ih
@@ -295,8 +296,8 @@ theorem wtfLofInv {Γ j 𝒰'}
   (h : Γ ⊢ lof j ∶ 𝒰') :
   ∃ k, lvl k ≈ 𝒰' := by
   generalize e : lof j = t at h
-  induction h
-  all_goals injections <;> subst_eqs <;> specialize_rfls
+  induction h <;> injections
+  all_goals subst_eqs; specialize_rfls
   case lof | trans => exact ⟨_, Eqv.refl⟩
   case conv e₁ _ _ _ ih =>
     let ⟨_, e₂⟩ := ih
